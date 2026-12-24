@@ -1,0 +1,10 @@
+node_modules
+dist
+# originals stay local, never published
+Room photos
+posters/note.jpg
+posters/headphones.jpg
+posters/mategy.png
+posters/Screenshot*
+# commercial songs: kept on this computer only
+music
