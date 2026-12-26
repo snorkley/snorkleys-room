@@ -1,3 +1,5 @@
+import { small } from './device.js'
+
 // Bubble Dive: swim the maze, collect every pearl, dodge the jellyfish.
 // Grab a big bubble and the jellyfish get scared for a few seconds, so you can catch them.
 // # wall   . pearl   o bubble   P you   J jellyfish
@@ -174,7 +176,7 @@ export function bubbleDive() {
     ctx.restore()
     ctx.restore()
     // messages
-    const msg = { ready: 'Press an arrow key or swipe to start', hit: 'Ouch!', level: 'Level cleared!', over: 'Game over: press Space or tap to retry' }[state]
+    const msg = { ready: small ? 'Swipe to start' : 'Press an arrow key or swipe to start', hit: 'Ouch!', level: 'Level cleared!', over: small ? 'Game over: tap to retry' : 'Game over: press Space or tap to retry' }[state]
     if (msg) {
       ctx.font = `800 ${Math.min(22, T)}px "Bricolage Grotesque Variable", sans-serif`; ctx.textAlign = 'center'
       const mw = ctx.measureText(msg).width + 32, my = oy + 9.5 * T
@@ -192,14 +194,17 @@ export function bubbleDive() {
     else if ((e.key === ' ' || e.key === 'Enter') && state === 'over') { e.preventDefault(); newGame() }
   })
   let touch = null
-  canvas.addEventListener('pointerdown', e => { canvas.focus(); touch = [e.clientX, e.clientY]; if (state === 'over') newGame() })
-  canvas.addEventListener('pointerup', e => {
-    if (!touch) return
-    const dx = e.clientX - touch[0], dy = e.clientY - touch[1]; touch = null
-    if (Math.hypot(dx, dy) < 20) return
+  // swipes count while the finger is still moving, anywhere in the window, so one long drag can take several turns
+  wrap.addEventListener('pointerdown', e => { if (!e.isPrimary) return; e.preventDefault(); canvas.focus(); touch = [e.clientX, e.clientY]; if (state === 'over') newGame() })
+  wrap.addEventListener('pointermove', e => {
+    if (!touch || !e.isPrimary) return
+    const dx = e.clientX - touch[0], dy = e.clientY - touch[1]
+    if (Math.hypot(dx, dy) < 18) return
+    touch = [e.clientX, e.clientY]
     go(Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)])
   })
-  canvas.style.touchAction = 'none'
+  for (const end of ['pointerup', 'pointercancel']) wrap.addEventListener(end, () => { touch = null })
+  wrap.style.touchAction = 'none'
 
   // Runs while the window is open, and stops by itself once it's gone.
   let last = performance.now()

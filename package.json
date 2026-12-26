@@ -6,10 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "notes": "node --env-file=.env.local scripts/notes.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@vercel/blob": "^3.0.1",
     "three": "^0.188.0"
   },
   "devDependencies": {

@@ -4,6 +4,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
+import { small } from './device.js'
 
 const vertexShader = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }'
 const depthLib = `
@@ -15,14 +16,14 @@ class ScenePass extends Pass {
   constructor(scene, camera) {
     super()
     Object.assign(this, { scene, camera })
-    this.beauty = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) })
+    this.beauty = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: small ? 2 : 4, depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) })
     this.occlusion = new THREE.WebGLRenderTarget(1, 1, { type: THREE.UnsignedByteType, depthBuffer: false })
     const shared = { tDepth: { value: this.beauty.depthTexture }, nearFar: { value: new THREE.Vector2() }, px: { value: new THREE.Vector2() } }
     this.shared = shared
     this.ao = new THREE.ShaderMaterial({
       vertexShader, depthTest: false, depthWrite: false, uniforms: { ...shared, tanHalf: { value: new THREE.Vector2() } },
       fragmentShader: `varying vec2 vUv; uniform vec2 px, tanHalf; ${depthLib}
-        const float R = .24; const int N = 18;
+        const float R = .24; const int N = ${small ? 10 : 18};
         vec3 at(vec2 p) { float z = viewZ(p); return vec3((p * 2. - 1.) * tanHalf * z, -z); }
         void main() {
           vec3 P = at(vUv);

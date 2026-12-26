@@ -3,11 +3,18 @@ import labelUrl from './assets/can-label.jpg'
 import laptopUrl from './assets/laptop-screen.jpg'
 import { projects } from './config.js'
 import { rng, heights, mottle } from './materials.js'
+import { small } from './device.js'
+import { NOTE_COLORS } from './guestbook.js'
 
 export function canvasTex(w, h, draw, repeat) {
-  const c = document.createElement('canvas')
+  let c = document.createElement('canvas')
   c.width = w; c.height = h
   draw(c.getContext('2d'), w, h)
+  if (small && w * h > 2e6) { // phones have little memory: keep the biggest pictures at half size
+    const half = document.createElement('canvas'); half.width = w / 2; half.height = h / 2
+    const g = half.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, w / 2, h / 2)
+    c.width = c.height = 0; c = half
+  }
   const t = new THREE.CanvasTexture(c)
   t.colorSpace = THREE.SRGBColorSpace
   t.anisotropy = 8
@@ -244,11 +251,46 @@ export const monitorScreen = apps => canvasTex(1024, 576, (g, W, H) => {
   rr(g, 620, 300, 350, 210, 14, '#11131a'); for (let r = 0; r < 6; r++) rr(g, 645, 330 + r * 28, 90 + rnd() * 200, 9, 4, '#7bc49a')
   g.fillStyle = '#0d2236'; g.fillRect(0, H - 32, W, 32)
 })
-export const phoneScreen = apps => canvasTex(300, 655, (g, W, H) => {
+const phonePicture = (g, W, H, apps) => {
   const s = g.createLinearGradient(0, 0, W, H); s.addColorStop(0, '#f0a35e'); s.addColorStop(1, '#8c1f2e'); g.fillStyle = s; g.fillRect(0, 0, W, H)
-  g.fillStyle = '#fff'; g.font = `700 76px ${FONT}`; g.textAlign = 'center'; g.fillText('22:10', W / 2, 150); rr(g, 105, 17, 90, 27, 14, '#0b0b0d')
+  g.fillStyle = '#fff'; g.font = `700 76px ${FONT}`; g.textAlign = 'center'; g.fillText(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }), W / 2, 150); rr(g, 105, 17, 90, 27, 14, '#0b0b0d')
   apps.forEach((p, i) => { const x = 34 + (i % 3) * 84, y = 230 + ((i / 3) | 0) * 90; appIcon(g, p, x, y, 64, 16) })
-})
+}
+// the phone shows the visitor's own time
+export function phoneScreen(apps) {
+  const t = canvasTex(300, 655, (g, W, H) => phonePicture(g, W, H, apps))
+  let shown = new Date().getMinutes()
+  setInterval(() => { const m = new Date().getMinutes(); if (m === shown) return; shown = m; phonePicture(t.image.getContext('2d'), 300, 655, apps); t.needsUpdate = true }, 2000)
+  return t
+}
+
+// six sticky notes side by side in one picture: the newest guestbook notes, or an invitation
+export function noteTexture() {
+  const S = 340, texture = canvasTex(S * 3, S * 2, () => {}), g = texture.image.getContext('2d')
+  const draw = (notes = []) => {
+    const list = notes.slice(0, 6)
+    if (list.length < 6) list.push({ text: list.length ? 'Leave me a note!' : 'Hi! Leave me a note', name: 'snorkley', color: 0 })
+    for (let i = 0; i < 6; i++) {
+      const n = list[i], x = i % 3 * S, y = (i / 3 | 0) * S
+      const c = g.createLinearGradient(x, y, x, y + S), base = NOTE_COLORS[n ? n.color : (i + 1) % 4] ?? NOTE_COLORS[0]
+      c.addColorStop(0, new THREE.Color(base).multiplyScalar(.86).getStyle()); c.addColorStop(.16, base); c.addColorStop(1, base); g.fillStyle = c; g.fillRect(x, y, S, S)
+      if (!n) continue
+      g.fillStyle = '#2b161c'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'
+      // the biggest lettering that still fits
+      let lines, size = 54
+      for (; size > 17; size -= 3) {
+        g.font = `600 ${size}px ${FONT}`; lines = ['']
+        for (const word of n.text.split(' ')) { const next = (lines.at(-1) + ' ' + word).trim(); if (lines.at(-1) && g.measureText(next).width > S - 48) lines.push(word); else lines[lines.length - 1] = next }
+        if (lines.length * size * 1.12 < S - 96 && lines.every(l => g.measureText(l).width < S - 44)) break
+      }
+      lines.forEach((l, k) => g.fillText(l, x + S / 2, y + (S - 40) / 2 + (k - (lines.length - 1) / 2) * size * 1.12 + size * .34, S - 40))
+      g.font = `700 24px ${FONT}`; g.globalAlpha = .7; g.fillText(n.name || 'Someone', x + S / 2, y + S - 24, S - 40); g.globalAlpha = 1
+    }
+    texture.needsUpdate = true
+  }
+  draw()
+  return { texture, draw }
+}
 
 // the laptop in the room while a song plays: cover, title, artist and how far along it is
 export function nowPlayingScreen() {

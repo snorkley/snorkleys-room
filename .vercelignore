@@ -1,0 +1,12 @@
+# never uploaded to Vercel
+node_modules
+dist
+.git
+.env*
+backup
+Room photos
+music
+posters/note.jpg
+posters/headphones.jpg
+posters/mategy.png
+posters/Screenshot*

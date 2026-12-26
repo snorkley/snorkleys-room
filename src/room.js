@@ -2,8 +2,9 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import * as T from './textures.js'
 import { paint, cloth, wood, metal, normals, shades, rng, worldUV, soft, pillow, drape, lathe, Coil } from './materials.js'
-import { projects, phoneApps, browser, game, about, posters as posterList } from './config.js'
+import { projects, phoneApps, browser, game, about, work, posters as posterList } from './config.js'
 import { listen } from './music.js'
+import { cat, snorkel, noteWall, sway } from './extras.js'
 
 // Metres. Back (window) wall at z = -D, right (headboard) wall at x = W.
 export const W = 3, D = 2.7, H = 3
@@ -32,11 +33,12 @@ export function buildRoom(scene) {
   const items = {}
 
   shell(room)
-  windowWall(room)
+  const curtain = windowWall(room)
   bed(room)
   items.phone = phone(room)
   nightstand(room)
-  couch(room)
+  const kitty = cat(couch(room), -.03, .565, .69, 3.1)
+  items.cat = kitty.g
   door(room)
   Object.assign(items, desk(room))
   chair(room)
@@ -46,7 +48,17 @@ export function buildRoom(scene) {
   items.lamp = lamp.g
   const led = ledStrip(room)
   items.leds = led.g
-  return { items, lamp, led }
+  items.notes = noteWall(room, -.17, 1.86, -D)
+  // hidden around the room for visitors to find
+  const hidden = [
+    [-1.3, 2.475, -D + .07, .25, -1.35], // lying on top of the air conditioner
+    [-2.42, .27, -2.02, .6, -.4, .5], // in the waste basket
+    [2.64, .05, -.98, -.9, -.5], // under the nightstand
+    [1.49, .315, 1.86, -1.2, .1, .5], // in a boot
+    [-.75, .05, -2.32, .3, -.5], // under the desk
+  ]
+  hidden.forEach((at, i) => { items['snorkel-' + i] = snorkel(room, ...at) })
+  return { items, lamp, led, kitty, curtain, room }
 }
 
 function shell(p) {
@@ -89,7 +101,8 @@ function windowWall(p) {
     a.setZ(i, Math.sin(u + t * .5) * (.026 + .016 * t) + Math.sin(u * .37 + t * 3) * .014 * t); a.setX(i, x * (.84 + t * .26) + Math.sin(u) * .004 + Math.sin(t * 5 + x * 8) * .008 * t)
   }
   geo.computeVertexNormals()
-  put(p, geo, new THREE.MeshPhysicalMaterial({ map: T.curtain(), roughness: .8, side: THREE.DoubleSide, sheen: .6, sheenRoughness: .4, sheenColor: new THREE.Color('#fff6e0') }), .4, 1.36, -D + .15)
+  const voile = new THREE.MeshPhysicalMaterial({ map: T.curtain(), roughness: .8, side: THREE.DoubleSide, sheen: .6, sheenRoughness: .4, sheenColor: new THREE.Color('#fff6e0') })
+  put(p, geo, voile, .4, 1.36, -D + .15)
 
   // air conditioner
   const ac = group(p, -.95, 2.3, -D + .13), shellMat = paint('#f4f1ea', { roughness: .28 }), dark = paint('#2b2b2e', { roughness: .7 })
@@ -117,6 +130,7 @@ function windowWall(p) {
     box(b, .33, .03, .005, steel, s * .06, -.208, 0, .002)
     tube(b, [[s * .05, .18, .075], [s * .1, -.1, .1], [s * .06, -.42, .06], [s * .09, -.6, .05]], .0035, '#17171a')
   }
+  return sway(voile, 2.05)
 }
 
 function bed(p) {
@@ -262,6 +276,7 @@ function couch(p) {
   t.material = [cream, red]
   const last = t.geometry.attributes.position, n = last.count
   for (let i = 0; i <= 40; i += 2) { const k = n - 41 + i, x = last.getX(k), y = last.getY(k), z = last.getZ(k) + .55; ball(g, .006, cream, x, y - .003, z); cyl(g, .003, .008, .055, cream, x, y - .034, z, 0, 0, Math.sin(i) * .1) }
+  return g
 }
 
 function door(p) {
@@ -294,7 +309,7 @@ function desk(p) {
   box(monitor, .32, .02, .2, frame, 0, .01, 0); box(monitor, .06, .22, .05, frame, 0, .1, -.04)
   box(monitor, .98, .58, .03, frame, 0, .45, .006, .006); box(monitor, .7, .36, .03, frame, 0, .43, -.02, .012)
   box(monitor, .965, .565, .002, paint('#050506', { roughness: .15 }), 0, .45, .0222, .001); box(monitor, .03, .003, .002, glow({ color: '#7fc8ff' }), .44, .172, .0235, .001)
-  plane(monitor, .94, .53, glow({ map: T.monitorScreen([about, browser, game]) }), 0, .455, .0245)
+  plane(monitor, .94, .53, glow({ map: T.monitorScreen([about, work, browser, game]) }), 0, .455, .0245)
 
   const laptop = group(g, .66, top, -.14, -.38)
   box(laptop, .46, .018, .32, alu, 0, .016, 0, .007)

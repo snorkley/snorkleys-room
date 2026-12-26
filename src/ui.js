@@ -1,4 +1,5 @@
-import { site, about, projects, phoneApps, browser, game } from './config.js'
+import { site, about, work, projects, phoneApps, browser, game } from './config.js'
+import { guestbookView } from './guestbook.js'
 import { bubbleDive } from './game.js'
 import { musicView } from './music.js'
 
@@ -23,6 +24,11 @@ const live = (p, size) => !p.embed
   ? h('a', { href: p.url, target: '_blank', rel: 'noopener', class: 'shot' }, h('img', { src: p.shots[size], alt: p.name + ' home page' }), h('b', { textContent: 'Open ' + p.name }))
   : h('iframe', { src: p.url, title: p.name })
 const card = p => h('div', { class: 'card' }, icon(p), h('h2', { textContent: p.name }), h('p', { textContent: p.text }), link(p))
+// one entry in the Projects window
+const entry = p => h('article', { class: 'entry' },
+  h('header', {}, icon(p), h('div', {}, h('h2', { textContent: p.name }), h('p', { textContent: p.text }))),
+  h('p', { textContent: p.notes.about }), h('h3', { textContent: 'The hard part' }), h('p', { textContent: p.notes.hard }),
+  h('ul', { class: 'tools', ariaLabel: 'Made with' }, ...p.notes.tools.map(textContent => h('li', { textContent }))), link(p))
 const back = () => h('button', { class: 'back', onclick: close, textContent: 'Back to the room' })
 
 // how wide this browser draws a scrollbar (0 where scrollbars float over the page, like on phones and Macs)
@@ -104,11 +110,13 @@ const views = {
     const app = (p, onclick) => h('button', { onclick }, icon(p), p.name)
     desk.append(h('div', { class: 'icons' },
       app(about, () => open('about', () => plain('about', about, h('div', { class: 'card about' }, h('h2', { textContent: about.name }), ...site.about.map(textContent => h('p', { textContent })))))),
+      app(work, () => open('work', () => plain('work', work, h('div', { class: 'card about entries' }, ...work.list.map(k => entry(projects[k])))))),
       app(browser, () => open('browser', makeBrowser)),
       app(game, () => open('game', () => plain('game', game, bubbleDive())))))
     return h('div', { class: 'pc' }, desk, h('div', { class: 'taskbar' }, h('time', { textContent: clock() })))
   },
   music: musicView,
+  guestbook: guestbookView,
   project: id => card(projects[id]),
   none: () => null,
 }

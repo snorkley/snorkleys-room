@@ -8,3 +8,6 @@ posters/mategy.png
 posters/Screenshot*
 # commercial songs: kept on this computer only
 music
+
+.vercel
+.env*
