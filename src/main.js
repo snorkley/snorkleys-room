@@ -111,7 +111,7 @@ const things = {
   phone: { label: 'My phone', dot: true, lift: .12, view: v(-.35, 1.15, .55), open: () => openPanel('phone') },
   laptop: { label: 'My laptop', dot: true, lift: .42, view: v(-.68, .42, 1.05), wide: 1.75, aim: v(.05, .13, -.13), open: () => openPanel('music') },
   monitor: { label: 'My PC', dot: true, lift: .9, view: v(0, .12, 1.6), aim: v(0, .45, 0), open: () => openPanel('monitor') },
-  notebook: { label: 'My notebook', lift: .04, view: v(.018, .56, .18), open: () => openPanel('none') },
+  notebook: { label: 'My CV', dot: true, lift: .04, view: v(.018, .56, .18), open: () => openPanel('notebook') },
   headphones: { label: 'My headphones', lift: .08, view: v(-.02, .5, .3), open: () => openPanel('none') },
   lamp: { label: 'Light switch', at: v(.2, 2.35, .1), act: () => { play('switch'); follow = false; const all = allFound() ? ['evening', 'day', 'sea'] : ['evening', 'day']; setMood(all[(all.indexOf(mood) + 1) % all.length]) } },
   leds: { label: 'LED colour', at: v(2.85, 2.72, 1.6), act: () => { play('led'); setLed(ledIndex + 1) } },
@@ -159,7 +159,7 @@ for (const [key, t] of Object.entries(things)) {
 }
 // on small screens the dots sit too close together to tap, so the main things also get a row of buttons
 const dock = document.querySelector('#dock')
-for (const [key, text] of [['monitor', 'PC'], ['laptop', 'Music'], ['phone', 'Phone'], ['notes', 'Notes'], ['lamp', 'Lights']]) {
+for (const [key, text] of [['monitor', 'PC'], ['laptop', 'Music'], ['phone', 'Phone'], ['notebook', 'CV'], ['notes', 'Notes'], ['lamp', 'Lights']]) {
   const b = document.createElement('button')
   b.textContent = text; b.onclick = () => activate(things[key]); dock.append(b)
 }
@@ -190,14 +190,31 @@ function activate(t) {
   fly(target.clone().addScaledVector(t.view, back), target, t.open)
 }
 function leave() {
-  if (!focused || flight) return
+  if (!focused || (flight && !flight.soft)) return
   const t = focused
+  if (book.to) { book.to = 0; play('shut') }
   leaving = true
   closePanel()
   fly(homePos(), homeTarget.clone(), () => { focused = null; leaving = false; controls.enabled = true; document.body.classList.remove('focused'); t.el.focus({ preventScroll: true }); setHover(null) })
 }
+// The notebook: click it once to look at it, again to open it (and once more to skip the animation).
+const book = { at: 0, to: 0 }
+const touches = (e, t) => { ndc.set(e.clientX / width * 2 - 1, 1 - e.clientY / height * 2); ray.setFromCamera(ndc, camera); return ray.intersectObject(t.obj, true).length > 0 }
+function openBook() {
+  if (focused !== things.notebook || leaving) return
+  if (book.to) { book.at = 1; showCv(); return }
+  book.to = 1; play('open'); openPanel('none')
+  const { position } = camera, target = controls.target.clone() // step back a little: the open book is three times as wide
+  fly(target.clone().add(position.clone().sub(target).multiplyScalar(1.3)), target)
+  flight.soft = true
+}
+function showCv() { things.notebook.obj.userData.open(1); renderer.shadowMap.needsUpdate = dirty = true; openPanel('cv') }
+document.addEventListener('room:use', openBook)
+document.addEventListener('room:beside', ({ detail: e }) => { if (focused === things.notebook && !(book.to && book.at === 1) && touches(e, focused)) openBook(); else leave() })
+document.querySelector('#panel').addEventListener('pointermove', e => { if (focused === things.notebook && !(book.to && book.at === 1)) e.currentTarget.style.cursor = touches(e, focused) ? 'pointer' : '' })
+
 document.addEventListener('room:close', leave)
-addEventListener('popstate', () => { if (flight && focused && !leaving) flight.done = leave; else leave() })
+addEventListener('popstate', () => { if (flight && !flight.soft && focused && !leaving) flight.done = leave; else leave() })
 addEventListener('keydown', e => e.key === 'Escape' && leave())
 
 const sound = document.querySelector('#sound')
@@ -282,6 +299,11 @@ function frame(now) {
     camera.lookAt(controls.target)
     if (f.t === 1) { flight = null; f.done?.() }
   } else if (!focused) controls.update()
+  if (book.at !== book.to) {
+    book.at = calm ? book.to : Math.min(1, Math.max(0, book.at + dt * (book.to ? 1 / 2.8 : -1 / .9)))
+    if (book.at === 1) showCv()
+    else { things.notebook.obj.userData.open(book.at); renderer.shadowMap.needsUpdate = dirty = true }
+  }
 
   for (const t of Object.values(things)) {
     if (t.key !== 'leds') { const to = hover === t ? 1.07 : 1; if (Math.abs(to - t.scale) > .001) dirty = renderer.shadowMap.needsUpdate = true; t.scale += (to - t.scale) * Math.min(1, dt * 14); t.obj.scale.setScalar(t.scale) }

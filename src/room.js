@@ -206,16 +206,6 @@ function nightstand(p) {
   const tissue = put(g, new THREE.PlaneGeometry(.11, .1, 20, 14), paint('#ffffff', { roughness: 1, side: THREE.DoubleSide }), -.08, .64, .09, 0, .3), t = tissue.geometry.attributes.position
   for (let i = 0; i < t.count; i++) { const k = t.getY(i) / .1 + .5; t.setXYZ(i, t.getX(i) * (.45 + k * .7), t.getY(i) * (1 - Math.abs(t.getX(i)) * 3), Math.sin(t.getX(i) * 90) * .014 * k + Math.sin(k * 5) * .012) }
   tissue.geometry.computeVertexNormals()
-  // water bottles
-  const plastic = paint('#cfe6f2', { roughness: .06, transparent: true, opacity: .34, side: THREE.DoubleSide, depthWrite: false }), water = paint('#a9d3e6', { roughness: .02, transparent: true, opacity: .3, depthWrite: false }), wrap = paint('#2f7fc4', { roughness: .3 }), cap = paint('#2a6fd0', { roughness: .4 })
-  for (const [x, z, s, full] of [[-.16, -.09, 1, .6], [-.07, -.12, .72, .3], [.0, -.1, .72, .8]]) {
-    const b = group(g, x, .527, z); b.scale.setScalar(s)
-    const pts = [[0, .004], [.03, 0], [.037, .01]]
-    for (let i = 0; i <= 8; i++) pts.push([.037 - (i % 2) * .0022, .02 + i * .017])
-    pts.push([.037, .165], [.036, .19], [.027, .225], [.014, .25], [.013, .262])
-    put(b, lathe(pts), plastic).castShadow = false; cyl(b, .034, .034, .17 * full, water, 0, .006 + .085 * full, 0).castShadow = false
-    cyl(b, .0378, .0378, .05, wrap, 0, .1, 0); cyl(b, .0155, .0155, .018, cap, 0, .27, 0)
-  }
 }
 
 // twin-bell alarm clock showing the visitor's real time
@@ -375,55 +365,101 @@ function notebook(p, x, y, z, turn) {
     return [((px - l) / (r - l) - .5) * w, (v - .5) * d]
   }
   const own = (c, o = {}) => paint(c, o), plain = c => own(c)
+  // Three parts come off when it opens: the band with the fish, the flap (hinged on the left) and the cover (hinged on the right).
+  // Each is built in place on the closed book; `part` is where new pieces go.
+  const hinge = (x, y, z = 0) => { const pivot = group(g, x, y, z); return [pivot, group(pivot, -x, -y, -z)] }
+  const [flapHinge, flap] = hinge(-w / 2, .0225), [coverHinge, cover] = hinge(w / 2, .0195), bandZ = at(642, 1238)[1], [bandPivot, band] = hinge(0, 0, bandZ)
+  let part = cover
   const sheet = (pts, thick, mat, h, curve) => {
     const v2 = pts.map(q => { const [a, b] = at(...q); return new THREE.Vector2(a, -b) })
     const s = curve ? new THREE.Shape(new THREE.SplineCurve([...v2, v2[0]]).getPoints(90)) : new THREE.Shape(v2)
-    return put(g, new THREE.ExtrudeGeometry(s, { depth: thick, bevelEnabled: true, bevelSize: .0006, bevelThickness: .0006, bevelSegments: 2 }), mat, 0, h, 0, -Math.PI / 2)
+    return put(part, new THREE.ExtrudeGeometry(s, { depth: thick, bevelEnabled: true, bevelSize: .0006, bevelThickness: .0006, bevelSegments: 2 }), mat, 0, h, 0, -Math.PI / 2)
   }
   const dots = (pts, geo, mat, h, sy = 1) => {
     const m = new THREE.InstancedMesh(geo, mat, pts.length), M = new THREE.Matrix4()
     pts.forEach((q, n) => { const [a, b] = at(...q); m.setMatrixAt(n, M.makeScale(1, sy, 1).setPosition(a, typeof h === 'function' ? h(q) : h, b)) })
-    m.receiveShadow = true; g.add(m)
+    m.receiveShadow = true; part.add(m)
   }
   const blue = own('#5560a0'), blue2 = own('#4c5693'), silver = metal('#7d7874', .28), pink = plain('#efc3dc')
   const low = .0215, high = .0255 // top of the cover, top of the flap
 
   // pages, back cover, spine and the fold on the left
-  box(g, w - .012, .014, d - .004, plain('#f3ecd9'), 0, .01, .001, .002)
+  box(g, w - .012, .014, d - .004, own('#cfc7b4', { roughness: 1 }), 0, .01, .001, .002)
   box(g, w, .003, d, blue2, 0, .0025, 0, .001)
   box(g, .005, .02, d, blue2, w / 2, .011, 0, .002); box(g, .005, .023, d - .008, blue, -w / 2, .0125, -.003, .002)
   sheet([[345, 470], [1270, 478], [1290, 500], [1345, 1866], [530, 1860], [450, 1830], [410, 1800], [300, 1790]], .002, blue2, .0185)
   // the flap with its curved edge
+  part = flap
   const edge = [[700, 446], [760, 468], [805, 510], [842, 590], [868, 700], [884, 850], [895, 1000], [908, 1200], [922, 1370], [929, 1500], [920, 1590], [895, 1655], [850, 1705], [780, 1750], [690, 1782], [600, 1798]]
   sheet([[262, 1795], [348, 480], [365, 458], [420, 448], [600, 443], ...edge, [480, 1803]], .002, blue, .0225)
-  tube(g, edge.map(q => { const [a, b] = at(...q); return [a, high - .0006, b] }), .0005, plain('#aeb4d6'))
+  tube(part, edge.map(q => { const [a, b] = at(...q); return [a, high - .0006, b] }), .0005, plain('#aeb4d6'))
 
   // ostrich leather bumps
   const flapBumps = [[368, 565], [415, 633], [515, 620], [608, 655], [700, 592], [480, 712], [583, 750], [705, 685], [383, 755], [460, 825], [587, 843], [705, 780], [373, 877], [535, 920], [680, 920], [423, 965], [558, 965], [745, 1012], [405, 1045], [487, 1052], [620, 1050], [722, 1100], [843, 1098], [365, 1130], [540, 1142], [550, 1300], [348, 1322], [467, 1307], [395, 1380], [520, 1420], [788, 1282], [815, 1395], [300, 1412], [440, 1455], [358, 1485], [518, 1520], [612, 1550], [420, 1538], [535, 1607], [445, 1600], [357, 1637], [505, 1670], [605, 1660], [295, 1597], [413, 1700], [840, 1497], [757, 1655], [320, 1712]]
   const coverBumps = [[893, 565], [988, 605], [1110, 598], [915, 655], [1047, 687], [1155, 672], [968, 730], [1245, 710], [905, 800], [1020, 815], [1115, 765], [1225, 805], [942, 882], [1098, 885], [1233, 900], [1015, 942], [1177, 975], [910, 1045], [1068, 1025], [1205, 1020], [1055, 1103], [1137, 1110], [1272, 1113], [1015, 1210], [1200, 1200], [935, 1280], [1065, 1305], [1220, 1308], [1010, 1390], [1130, 1380], [1247, 1423], [960, 1480], [1062, 1452], [1193, 1500], [955, 1580], [1033, 1563], [1118, 1530], [1208, 1608], [1300, 1545], [970, 1672], [1098, 1617], [1045, 1718], [1130, 1688], [1225, 1698], [955, 1790], [1105, 1795]]
   const bump = new THREE.SphereGeometry(.0021, 10, 8)
-  dots(flapBumps, bump, plain('#3f4880'), high - .0003, .4); dots(coverBumps, bump, plain('#384074'), low - .0003, .4)
+  dots(flapBumps, bump, plain('#3f4880'), high - .0003, .4); part = cover; dots(coverBumps, bump, plain('#384074'), low - .0003, .4)
 
   // studs down the flap and along the cover
   const stud = new THREE.SphereGeometry(.0046, 16, 10)
+  part = flap
   dots([[388, 507], [502, 492], [617, 497], [702, 519], [769, 578], [810, 683], [830, 801], [840, 897], [855, 1025], [863, 1160], [881, 1297], [885, 1436], [880, 1575], [832, 1680], [705, 1738], [555, 1748], [408, 1760], [285, 1760]], stud, silver, high, .5)
+  part = cover
   dots([[916, 523], [1080, 509], [527, 1825], [705, 1822], [882, 1810], [1018, 1815], [1180, 1808]], stud, silver, low, .5)
 
   // eyelets laced with pink cord at the spine
-  const ring = (px, py, h, r = .0042) => { const [a, b] = at(px, py); put(g, new THREE.TorusGeometry(r, .0015, 8, 20), silver, a, h, b, Math.PI / 2); cyl(g, r * .8, r * .8, .0006, plain('#20243f'), a, h - .0006, b) }
+  const ring = (px, py, h, r = .0042) => { const [a, b] = at(px, py); put(part, new THREE.TorusGeometry(r, .0015, 8, 20), silver, a, h, b, Math.PI / 2); cyl(part, r * .8, r * .8, .0006, plain('#20243f'), a, h - .0006, b) }
   for (const [a, b] of [[[1248, 528], [1250, 592]], [[1310, 1712], [1313, 1792]]]) {
     ring(...a, low + .0008); ring(...b, low + .0008)
     const A = at(...a), B = at(...b)
-    tube(g, [[A[0], low, A[1]], [(A[0] + B[0]) / 2 + .002, low + .004, (A[1] + B[1]) / 2], [B[0], low, B[1]]], .0013, pink)
+    tube(part, [[A[0], low, A[1]], [(A[0] + B[0]) / 2 + .002, low + .004, (A[1] + B[1]) / 2], [B[0], low, B[1]]], .0013, pink)
   }
   // elastic band right round the book
   const [ex, ez] = at(300, 1245), [fx, fz] = at(1318, 1190)
-  tube(g, [[ex - .004, .001, ez], [ex - .005, .02, ez], [ex + .004, high + .0022, ez], [0, high + .0045, (ez + fz) / 2], [fx - .008, high - .001, fz], [fx + .003, .018, fz], [fx + .003, .001, fz]], .0013, pink)
+  const [loopPivot, loop] = hinge(0, .0135, bandZ); band.add(loopPivot)
+  tube(loop, [[ex - .004, .001, ez], [ex - .005, .02, ez], [ex + .004, high + .0022, ez], [0, high + .0045, (ez + fz) / 2], [fx - .008, high - .001, fz], [fx + .003, .018, fz], [fx + .003, .001, fz], [0, .001, (ez + fz) / 2], [ex - .004, .001, ez]], .0013, pink, 90)
 
   // the pink leather fish
+  const fish = part = group(band)
   sheet([[588, 1143], [640, 1163], [695, 1215], [748, 1275], [780, 1350], [784, 1430], [776, 1490], [802, 1530], [850, 1550], [884, 1580], [890, 1615], [866, 1650], [830, 1652], [800, 1624], [765, 1622], [745, 1650], [748, 1690], [720, 1716], [680, 1712], [655, 1684], [656, 1650], [690, 1592], [695, 1545], [650, 1490], [606, 1420], [585, 1340], [582, 1240]], .0014, own('#e3ab9c'), high + .0012, true)
   dots([[600, 1168], [637, 1290], [727, 1300], [620, 1352], [752, 1362], [670, 1410], [755, 1417], [735, 1482], [710, 1548]], new THREE.SphereGeometry(.0017, 10, 8), plain('#bd6c62'), high + .0032, .4)
   ring(642, 1238, high + .0036, .0036)
+
+  // inside: the CV on the page, under two loose pages that turn with the cover
+  const pageW = w - .016, pageD = d - .008, spine = w / 2 - .006, ruled = own('#cfc7b4', { roughness: 1 }) // no whiter than this, or sunlit paper glows and drowns the print
+  ruled.map = T.ruledPage(); ruled.side = THREE.DoubleSide
+  put(g, new THREE.PlaneGeometry(pageW, pageD), own('#cfcac0', { map: T.cvPage(), roughness: 1 }), 0, .0173, .001, -Math.PI / 2).castShadow = false
+  const N = 22, leaves = [0, 1].map(n => {
+    const geo = new THREE.PlaneGeometry(pageW, pageD, N, 1), pos = geo.attributes.position
+    const m = put(g, geo, ruled, spine, .0179 - n * .0003, .001)
+    // t: 0 lies on the book, 1 has turned over to the right. The spine leads and the free edge follows, so the paper curls.
+    const turnTo = t => {
+      let x = 0, y = 0, last = 0
+      for (let i = 0; i <= N; i++) {
+        const s = (i / N) ** 1.6 * pageW, u = Math.min(1, Math.max(0, t * 1.45 - .45 * s / pageW))
+        const a = u * u * (3 - 2 * u) * (Math.PI + .04 - n * .015 - .95 * Math.exp(-s / .008))
+        x -= Math.cos(a) * (s - last); y += Math.sin(a) * (s - last); last = s
+        for (const row of [0, 1]) { const k = row * (N + 1) + N - i; pos.setXYZ(k, x, y, (row ? .5 : -.5) * pageD) }
+      }
+      pos.needsUpdate = true; geo.computeVertexNormals(); geo.computeBoundingSphere()
+      m.visible = true
+    }
+    turnTo(0)
+    return turnTo
+  })
+
+  // k: 0 is shut, 1 is open
+  g.userData.open = k => {
+    const step = (a, b) => { const t = Math.min(1, Math.max(0, (k - a) / (b - a))); return t * t * (3 - 2 * t) }
+    const pull = step(0, .1), off = step(.07, .36)
+    bandPivot.position.set(off * .33, pull * .012 + Math.sin(off * Math.PI) * .05 - off * .015, bandZ - off * .03)
+    bandPivot.rotation.y = off * -1.35
+    band.scale.x = 1 + .16 * pull - .24 * off
+    loopPivot.rotation.x = off * Math.PI / 2; fish.position.y = off * -.0135
+    flapHinge.rotation.z = step(.27, .56) * (Math.PI + .05)
+    coverHinge.rotation.z = -step(.42, .74) * (Math.PI + .05)
+    leaves[0](step(.6, .92)); leaves[1](step(.68, 1))
+  }
   return g
 }
 
@@ -622,12 +658,9 @@ function clutter(g, top) {
   tube(g, [[-.35, top + .02, .1], [-.42, top + .006, .02], [-.6, top + .006, .06], [-.72, top + .012, -.02], [-.66, top + .008, -.12], [-.56, top + .016, -.04], [-.68, top + .012, .05], [-.76, top + .008, -.08], [-.7, top + .006, -.3], [-.72, top - .05, -.47]], .0026, white, 160)
   tube(g, [[.5, top + .012, -.22], [.42, top + .006, -.3], [.3, top + .006, -.36], [.32, top - .06, -.47]], .0028, white, 60)
   tube(g, [[.78, top + .03, .2], [.8, top + .006, .1], [.87, top + .006, .06], [.84, top + .012, .16], [.9, top + .006, .2], [.92, top + .006, -.1], [.86, top - .05, -.47]], .0028, black, 120)
-  // glass soda bottle
-  const b = group(g, -.74, top, -.2), glass = paint('#bcd6cd', { roughness: .03, transparent: true, opacity: .32, side: THREE.DoubleSide, depthWrite: false })
-  put(b, lathe([[0, .004], [.027, 0], [.03, .01], [.03, .04], [.026, .065], [.029, .1], [.028, .125], [.015, .17], [.0115, .195], [.0135, .2], [.0125, .208]]), glass).castShadow = false; cyl(b, .0298, .0296, .03, paint('#b3151c', { roughness: .4 }), 0, .105, 0)
-  // papers, a coaster and a bottle cap
+  // papers and a coaster
   for (const [x, z, r, c] of [[-.8, -.05, .3, '#f4f1ea'], [-.79, -.04, -.12, '#e9e4d8'], [.45, .02, .5, '#f1eee6']]) box(g, .1, .0012, .14, paint(c, { roughness: 1 }), x, top + .0015 + Math.abs(r) * .004, z, .0005, 0, r)
-  cyl(g, .014, .014, .008, '#f0c419', -.66, top + .005, .3); cyl(g, .045, .045, .005, wood('#8a6238'), -.7, top + .003, .22)
+  cyl(g, .045, .045, .005, wood('#8a6238'), -.7, top + .003, .22)
 }
 
 // a keycap: narrower on top, with a slight dish

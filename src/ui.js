@@ -2,6 +2,7 @@ import { site, about, work, projects, phoneApps, browser, game } from './config.
 import { guestbookView } from './guestbook.js'
 import { bubbleDive } from './game.js'
 import { musicView } from './music.js'
+import cvText from './cv.html?raw'
 
 const panel = document.querySelector('#panel')
 const close = () => document.dispatchEvent(new Event('room:close'))
@@ -117,12 +118,20 @@ const views = {
   },
   music: musicView,
   guestbook: guestbookView,
+  // looking at the shut notebook, then the CV inside it
+  notebook: () => h('button', { class: 'back', textContent: 'Open my CV', onclick: () => document.dispatchEvent(new Event('room:use')) }),
+  cv() {
+    const page = h('article', { tabIndex: 0, ariaLabel: 'My CV', innerHTML: cvText })
+    page.querySelector('p').after(h('a', { class: 'pdf', href: '/abdullah-ossama-cv.pdf', target: '_blank', textContent: 'Open as a PDF' }))
+    return h('div', { class: 'cv' }, page)
+  },
   project: id => card(projects[id]),
   none: () => null,
 }
 
 export function openPanel(kind, id) {
   panel.dataset.kind = kind
+  panel.style.cursor = ''
   const content = views[kind](id)
   const b = back()
   panel.replaceChildren(...[content, b].filter(Boolean))
@@ -130,4 +139,5 @@ export function openPanel(kind, id) {
   b.focus({ preventScroll: true })
 }
 export function closePanel() { panel.hidden = true; panel.replaceChildren() }
-panel.addEventListener('click', e => e.target === panel && close())
+// main.js decides what a click beside the window hits: usually it just closes
+panel.addEventListener('click', e => e.target === panel && document.dispatchEvent(new CustomEvent('room:beside', { detail: e })))

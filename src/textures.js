@@ -5,6 +5,7 @@ import { projects } from './config.js'
 import { rng, heights, mottle } from './materials.js'
 import { small } from './device.js'
 import { NOTE_COLORS } from './guestbook.js'
+import cvText from './cv.html?raw'
 
 export function canvasTex(w, h, draw, repeat) {
   let c = document.createElement('canvas')
@@ -291,6 +292,25 @@ export function noteTexture() {
   draw()
   return { texture, draw }
 }
+
+// a page of the notebook, and the page with the start of the CV on it
+export const ruledPage = () => canvasTex(512, 720, (g, W, H) => { g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#b9bfdc'; for (let y = 78; y < H - 20; y += 26) g.fillRect(0, y, W, 1.5) })
+export const cvPage = () => canvasTex(1024, 1510, (g, W, H) => {
+  g.fillStyle = '#fbf5e6'; g.fillRect(0, 0, W, H)
+  g.textBaseline = 'alphabetic'
+  const M = 84, looks = { H2: [62, 800, 0, '#2b161c'], H3: [36, 800, 34, '#454f8c'], H4: [25, 700, 14, '#2b161c'], P: [24, 450, 8, '#2b161c'], LI: [24, 450, 8, '#2b161c'] }
+  let y = 78
+  for (const e of new DOMParser().parseFromString(cvText, 'text/html').body.querySelectorAll('h2, h3, h4, p, li')) {
+    const [size, weight, gap, color] = looks[e.tagName], x = e.tagName === 'LI' ? M + 26 : M
+    g.font = `${weight} ${size}px ${FONT}`; g.fillStyle = color
+    y += gap
+    const lines = ['']
+    for (const word of e.textContent.trim().split(/\s+/)) { const next = (lines.at(-1) + ' ' + word).trim(); if (lines.at(-1) && g.measureText(next).width > W - M - x) lines.push(word); else lines[lines.length - 1] = next }
+    if (y + lines.length * size * 1.32 > H - 60) break
+    if (e.tagName === 'LI') { g.beginPath(); g.arc(M + 8, y + size * .72, 4, 0, 7); g.fill() }
+    for (const l of lines) { g.fillText(l, x, y + size); y += size * 1.32 }
+  }
+})
 
 // the laptop in the room while a song plays: cover, title, artist and how far along it is
 export function nowPlayingScreen() {
