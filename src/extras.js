@@ -77,12 +77,14 @@ export function cat(p, x, y, z, turn) {
   const tail = group(g)
   put(tail, taper(Array.from({ length: 11 }, (_, i) => at(.75 - i / 10 * 1.75, .165 + .02 * Math.sin(i / 10 * Math.PI), .032 - .008 * i / 10)), [[0, .012], [.15, .026], [.8, .022], [.95, .016], [1, .002]], (t, up) => t > .84 ? dark : stripe(t * 40, up + .5, -9), 90, 20), fur)
 
-  let awake = 0
+  let wakeUntil = 0
+  const isAwake = () => performance.now() < wakeUntil
   return {
     g,
-    pet() { awake = 6 },
-    tick(t, dt) {
-      awake = Math.max(0, awake - dt)
+    // petting wakes it for as long as it purrs; petting it again sends it back to sleep. Says whether it's awake now.
+    pet(wake = !isAwake()) { wakeUntil = wake ? performance.now() + 6400 : 0; return wake },
+    tick(t) {
+      const awake = isAwake()
       const breath = Math.sin(t * (awake ? 2.6 : 1.7))
       body.scale.set(1 + breath * .006, 1 + breath * .026, 1 + breath * .008)
       head.position.y = H.y + breath * .0012 + (awake ? .004 : 0)

@@ -7,7 +7,7 @@ import { openPanel, closePanel } from './ui.js'
 import { listen } from './music.js'
 import { lens, bounceLight } from './render.js'
 import { small } from './device.js'
-import { play, muted, setMuted } from './sound.js'
+import { play, hush, muted, setMuted } from './sound.js'
 import { loadNotes, followNotes } from './guestbook.js'
 
 document.title = site.title
@@ -116,7 +116,7 @@ const things = {
   lamp: { label: 'Light switch', at: v(.2, 2.35, .1), act: () => { play('switch'); follow = false; const all = allFound() ? ['evening', 'day', 'sea'] : ['evening', 'day']; setMood(all[(all.indexOf(mood) + 1) % all.length]) } },
   leds: { label: 'LED colour', at: v(2.85, 2.72, 1.6), act: () => { play('led'); setLed(ledIndex + 1) } },
   notes: { label: 'Guestbook', dot: true, lift: 0, view: v(0, 0, 1.15), open: () => openPanel('guestbook') },
-  cat: { label: 'Shh, sleeping', lift: .2, act: () => { play('purr'); kitty.pet() } },
+  cat: { label: 'Shh, sleeping', lift: .2, act: () => { if (kitty.pet()) play('purr'); else hush() } },
 }
 for (const key of Object.keys(items)) if (key.startsWith('poster-')) {
   const id = posters.find(p => p.image === key.slice(7))?.opens
@@ -219,7 +219,7 @@ addEventListener('keydown', e => e.key === 'Escape' && leave())
 
 const sound = document.querySelector('#sound')
 const soundLabel = () => { sound.textContent = muted() ? 'Sound off' : 'Sound on'; sound.ariaPressed = String(!muted()) }
-sound.onclick = () => { setMuted(!muted()); soundLabel(); play('tap') }
+sound.onclick = () => { setMuted(!muted()); if (muted()) kitty.pet(false); soundLabel(); play('tap') }
 soundLabel()
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2()

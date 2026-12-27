@@ -4,7 +4,7 @@
 import purrUrl from './assets/purr.mp3'
 let ctx, off = localStorage.getItem('sound') === 'off'
 export const muted = () => off
-export function setMuted(v) { off = v; localStorage.setItem('sound', v ? 'off' : 'on'); if (v) { purring?.stop(); purring = null } }
+export function setMuted(v) { off = v; localStorage.setItem('sound', v ? 'off' : 'on'); if (v) hush() }
 
 function start() {
   if (off) return null
@@ -27,15 +27,23 @@ function noise(at, len, freq, volume, q = 1) {
   s.connect(f).connect(g).connect(ctx.destination); s.start(at, Math.random()); s.stop(at + len)
   return g
 }
-let purrFile, purring
+let purrFile, purring, wanted = false // `wanted` turns false if the cat is clicked again before the file has loaded
+export function hush() {
+  wanted = false
+  if (!purring) return
+  const { s, g } = purring, t = ctx.currentTime; purring = null
+  g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .06); s.stop(t + .4)
+}
 async function purr() {
+  wanted = true
   purrFile ??= fetch(purrUrl).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b))
   const buffer = await purrFile.catch(() => { purrFile = null })
-  if (!buffer || off || purring) return
-  const s = purring = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime + .02, len = 6.4
-  s.buffer = buffer; s.onended = () => { if (purring === s) purring = null }
-  // the recording is quiet; start where the purring gets going and fade out before it stops
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(2.8, t + .25); g.gain.setValueAtTime(2.8, t + len - .8); g.gain.linearRampToValueAtTime(0, t + len)
+  if (!buffer || !wanted || purring) return
+  const s = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime + .02, len = 6.4
+  const me = purring = { s, g }
+  s.buffer = buffer; s.onended = () => { if (purring === me) purring = null }
+  // start where the purring gets going and fade out before it stops
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.45, t + .25); g.gain.setValueAtTime(.45, t + len - .8); g.gain.linearRampToValueAtTime(0, t + len)
   s.connect(g).connect(ctx.destination); s.start(t, 2.2, len)
 }
 const make = {
