@@ -72,16 +72,9 @@ export const browser = { name: 'Browser', color: '#2f7d5b', glyph: '◍', tabs: 
 export const game = { name: 'Bubble Dive', color: '#0d7f95', glyph: '●' }
 // The laptop shows src/assets/laptop-screen.jpg
 
-// The laptop's music player plays every audio file in the music/ folder.
-// List a song here to set its title, artist and cover picture (file names from music/), and the play order.
-// Songs left out still play, named after their file; a picture named like the song becomes its cover.
-export const playlist = { name: "snorkley's mix", by: 'Abdullah' }
-export const songs = [
-  { file: 'Tame Impala - Borderline (Official Audio).mp3', title: 'Borderline', artist: 'Tame Impala', cover: 'borderline.jfif' },
-  { file: 'Cairokee - Nesena كايروكي - نسينا.mp3', title: 'Nesena', artist: 'Cairokee', cover: 'nesena.jpg' },
-  { file: 'TUL8TE, Saint Levant - Nano I تووليت، ساينت ليفانت - نانو (Official Music Video).mp3', title: 'Nano', artist: 'TUL8TE, Saint Levant', cover: 'nano.jfif' },
-  { file: 'SHOFT KALAM - MARWAN PABLO x LEGE-CY x HATEM BAS شُفت كلام - مروان بابلو و ليجي-سي و حاتم بس.mp3', title: 'Shoft Kalam', artist: 'Marwan Pablo, Lege-Cy, Hatem Bas', cover: 'shoft kalam.jfif' },
-]
+// The song that loops while you're in the room, and that the laptop plays: a file in the free-music/ folder.
+// That folder goes on the live site, so only put songs there that you're allowed to publish. This one is used with the artist's permission.
+export const song = { file: 'snorkley music.mp3', title: 'Warm Static', artist: 'SYMØ, Øneheart Brasil' }
 
 // Pictures live in the posters/ folder; `image` is the file name without .jpg.
 // Metres: `up` is the height of the middle, `along` slides it along the wall.

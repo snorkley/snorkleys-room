@@ -113,100 +113,14 @@ iframe { width: 100%; flex: 1; min-height: 0; border: 0; background: #fff; displ
 .icon.pic { overflow: hidden; background: #fff }
 .icon.pic img { width: 100%; height: 100%; object-fit: cover; display: block }
 
-/* the laptop: a music player, laid out like a streaming app */
+/* the laptop: one big play button */
 .laptop { width: min(940px, 100%); display: flex; flex-direction: column; align-items: center }
 .lscreen { width: 100%; height: min(580px, calc(100dvh - 150px)); padding: 12px; border-radius: 18px 18px 4px 4px; background: #1c1d22; border: 3px solid var(--ink) }
 .lbase { width: 108%; max-width: calc(100vw - 16px); height: 16px; border-radius: 0 0 14px 14px; background: linear-gradient(#d3d5da, #9a9da5); border: 3px solid var(--ink); border-top: 0 }
 
-.sp { --green: #1ed760; --tint: #535353; height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; border-radius: 8px; overflow: hidden; background: #000; color: #fff; font-size: 14px }
-.sp.empty { place-content: center; text-align: center; gap: 10px; padding: 24px; background: #121212 }
-.sp.empty p { margin: 0 auto; color: #b3b3b3 }
-.sp-main { overflow: auto; margin: 8px 8px 0; border-radius: 8px; background: linear-gradient(var(--tint), #121212 340px); transition: background .6s; scrollbar-width: thin; scrollbar-color: #ffffff40 transparent }
-.sp-head { display: flex; align-items: end; gap: 20px; padding: 20px 24px 16px; background: linear-gradient(transparent, #0000004d) }
-.sp-art { flex: none }
-.big-art { display: block; width: clamp(80px, 14vh, 170px); aspect-ratio: 1; object-fit: cover; border-radius: 6px; box-shadow: 0 8px 28px #00000080 }
-.sp-head small { font-size: 13px; font-weight: 600 }
-.sp-head h2 { font-size: clamp(28px, 5vw, 56px); font-weight: 800; letter-spacing: -.04em; line-height: 1; margin: 6px 0 12px; color: #fff }
-.sp-info { font-size: 14px; color: #ffffffcc; font-weight: 600 }
-.sp-actions { display: flex; align-items: center; gap: 18px; padding: 12px 24px; background: #00000026 }
-.mbtn { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: #b3b3b3; position: relative }
-.mbtn svg { width: 20px; height: 20px; fill: currentColor }
-.mbtn:hover { color: #fff }
-.mbtn.lit { color: var(--green) }
-.mbtn.lit::after { content: ''; position: absolute; bottom: 1px; width: 4px; height: 4px; border-radius: 50%; background: currentColor }
-.mbtn.one::before { content: '1'; position: absolute; top: 5px; right: 3px; font-size: 9px; font-weight: 800; background: #181818; border-radius: 50%; width: 11px; line-height: 11px }
-.mbtn.big { width: 56px; height: 56px; background: var(--green); color: #000 }
-.mbtn.big svg { width: 26px; height: 26px }
-.mbtn.big:hover { transform: scale(1.05); background: #3be477; color: #000 }
-.sp-actions .shuffle { width: 44px; height: 44px }
-.sp-actions .shuffle svg { width: 28px; height: 28px }
-.sp-cols, .sp-list button { display: grid; grid-template-columns: 28px 40px minmax(0, 1fr) 56px; align-items: center; column-gap: 12px }
-.sp-cols { margin: 0 24px 8px; padding: 6px 16px; border-bottom: 1px solid #ffffff1a; color: #b3b3b3; font-size: 13px }
-.sp-cols span:first-child { text-align: center }
-.sp-cols span:nth-child(2) { grid-column: span 2 }
-.sp-cols svg { width: 16px; height: 16px; fill: currentColor; display: block; margin-left: auto }
-.sp-list { list-style: none; padding: 0 24px 24px; margin: 0 }
-.sp-list button { width: 100%; padding: 8px 16px; border-radius: 6px; text-align: left; color: #b3b3b3 }
-.sp-list button:hover, .sp-list button:focus-visible { background: #ffffff1a }
-.sp-list .num { display: grid; place-items: center; font-variant-numeric: tabular-nums; font-size: 15px }
-.sp-list button:hover .num { font-size: 0 }
-.sp-list button:hover .num .eq { display: none }
-.sp-list button:hover .num::before { content: ''; width: 14px; height: 14px; background: #fff; clip-path: polygon(15% 0, 100% 50%, 15% 100%) }
-.sp-list button:hover .num[data-hover=pause]::before { clip-path: polygon(10% 0, 40% 0, 40% 100%, 10% 100%, 10% 0, 60% 0, 90% 0, 90% 100%, 60% 100%, 60% 0) }
-.thumb { display: block; width: 40px; height: 40px; object-fit: cover; border-radius: 4px; flex: none }
-.blank { display: grid; place-items: center; background: #333; color: #b3b3b3 }
-.blank svg { width: 55%; fill: currentColor }
-.big-art.blank { width: clamp(80px, 14vh, 170px); aspect-ratio: 1; border-radius: 6px }
-.who { display: grid; min-width: 0 }
-.who b, .who small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.who b { color: #fff; font-weight: 500; font-size: 15px }
-.who small { font-size: 13px; color: #b3b3b3 }
-.sp-list .on .who b, .sp-list .on .num { color: var(--green) }
-.sp-list .len { text-align: right; font-variant-numeric: tabular-nums }
-.sp .eq { display: flex; align-items: end; gap: 2px; height: 14px }
-.sp .eq b { width: 3px; height: 30%; background: var(--green); border-radius: 1px; animation: eq .9s ease-in-out infinite }
-.sp .eq b:nth-child(2) { animation-delay: -.3s }
-.sp .eq b:nth-child(3) { animation-delay: -.6s }
-
-.sp-bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px 14px 12px }
-.np { display: flex; align-items: center; gap: 12px; min-width: 0 }
-.np .thumb { width: 52px; height: 52px }
-.np .who b { font-size: 14px }
-.ctl { display: grid; gap: 4px; justify-items: center }
-.btns { display: flex; align-items: center; gap: 10px }
-.mbtn.main { background: #fff; color: #000 }
-.mbtn.main:hover { transform: scale(1.06); color: #000 }
-.seek { width: 100%; display: flex; align-items: center; gap: 8px; font-size: 12px; color: #b3b3b3; font-variant-numeric: tabular-nums }
-.seek span { min-width: 34px; text-align: center }
-.vol { display: flex; align-items: center; justify-content: end; gap: 4px }
-.vol input { flex: 0 1 110px }
-.sp input[type=range] { --fill: 0%; flex: 1; min-width: 0; height: 12px; margin: 0; appearance: none; background: transparent; cursor: pointer }
-.sp input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #fff var(--fill), #4d4d4d var(--fill)) }
-.sp input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #fff var(--fill), #4d4d4d var(--fill)) }
-.sp input[type=range]::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; margin-top: -4px; border-radius: 50%; background: #fff; border: 0; opacity: 0 }
-.sp input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 0; opacity: 0 }
-.sp input[type=range]:is(:hover, :focus-visible)::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--green) var(--fill), #4d4d4d var(--fill)) }
-.sp input[type=range]:is(:hover, :focus-visible)::-moz-range-track { background: linear-gradient(90deg, var(--green) var(--fill), #4d4d4d var(--fill)) }
-.sp input[type=range]:is(:hover, :focus-visible)::-webkit-slider-thumb { opacity: 1 }
-.sp input[type=range]:is(:hover, :focus-visible)::-moz-range-thumb { opacity: 1 }
 @media (max-width: 700px) {
   .lscreen { padding: 6px }
-  .sp-head { padding: 18px 16px 14px; gap: 14px }
-  .sp-actions, .sp-list { padding-left: 12px; padding-right: 12px }
-  .sp-cols { margin: 0 12px 6px }
-  .sp-list button, .sp-cols { grid-template-columns: 22px 40px minmax(0, 1fr) 40px; padding: 8px 6px; column-gap: 10px }
-  .sp-bar { grid-template-columns: minmax(0, 1fr) auto }
-  .vol, .ctl .shuffle, .ctl .repeat { display: none }
 }
-
-/* now playing, out in the room */
-#nowplaying { position: fixed; left: clamp(18px, 3vw, 40px); bottom: clamp(16px, 3vw, 30px); display: flex; align-items: center; gap: 8px; max-width: min(380px, calc(100vw - 36px)); padding: 6px; border-radius: 12px; background: #181818; color: #fff; border: 3px solid var(--ink); font-weight: 600; font-size: 14px; transition: opacity .3s }
-#nowplaying > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-#nowplaying .thumb { width: 36px; height: 36px }
-#nowplaying .mbtn { width: 32px; height: 32px; color: #fff }
-#nowplaying .mbtn:hover { background: #ffffff1a }
-.focused #nowplaying { opacity: 0; visibility: hidden }
-@keyframes eq { 50% { height: 100% } }
 
 /* ---------- phones and tablets (same condition as device.js) ---------- */
 .screen time { white-space: nowrap; font-size: clamp(40px, 13vw, 58px) }
@@ -217,24 +131,12 @@ iframe { width: 100%; flex: 1; min-height: 0; border: 0; background: #fff; displ
   .ready:not(.focused) #dock { opacity: 1 }
   #dock button { flex: 1; min-height: 50px; padding: 0 4px; border-radius: 14px; background: var(--paper); border: 3px solid var(--ink); font-weight: 700; font-size: 16px }
   #dock button:active, .back:active { background: #ffd68c }
-  #nowplaying { left: calc(12px + var(--sl)); right: calc(12px + var(--sr)); bottom: calc(74px + var(--sb)); max-width: 480px; margin: 0 auto }
-  #nowplaying .mbtn, .btns .mbtn { width: 44px; height: 44px }
-  .btns { gap: 4px }
   .shut { width: 44px; height: 40px }
   .tab .x { width: 36px; height: 36px; margin-right: 2px }
   #panel { gap: 12px; padding: calc(12px + var(--st)) calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl)) }
   .back { min-height: 48px }
   .pc { height: min(860px, calc(100dvh - 84px - var(--st) - var(--sb))); border-width: 8px }
   .lscreen { height: min(860px, calc(100dvh - 100px - var(--st) - var(--sb))) }
-  .sp-main { scrollbar-width: none }
-  /* the song position gets its own line, with a handle big enough to grab */
-  .sp-bar { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px }
-  .ctl { display: contents }
-  .seek { grid-column: 1 / -1 }
-  .vol { display: none }
-  .sp input[type=range] { height: 32px; touch-action: none }
-  .sp input[type=range]::-webkit-slider-thumb { opacity: 1; width: 16px; height: 16px; margin-top: -6px }
-  .sp input[type=range]::-moz-range-thumb { opacity: 1; width: 16px; height: 16px }
 }
 @media (max-width: 700px) and (orientation: portrait) {
   .phone { width: min(420px, 100%); height: min(880px, calc(100dvh - 84px - var(--st) - var(--sb))); aspect-ratio: auto; border-radius: 50px }
@@ -244,7 +146,6 @@ iframe { width: 100%; flex: 1; min-height: 0; border: 0; background: #fff; displ
 @media (max-height: 500px) {
   #hud p { display: none }
   #dock { left: auto; width: 340px; margin: 0 }
-  #nowplaying { right: auto; bottom: calc(14px + var(--sb)); width: min(320px, calc(100vw - 390px)); margin: 0 }
   #panel:not([data-kind=none], [data-kind=project], [data-kind=notebook]) { grid-template-columns: minmax(0, 1fr) auto }
   #panel:not([data-kind=none], [data-kind=project], [data-kind=notebook]) > .back { width: 92px; padding: 10px 6px; line-height: 1.2 }
   .pc, .lscreen { height: calc(100dvh - 24px - var(--st) - var(--sb)) }
@@ -259,21 +160,11 @@ iframe { width: 100%; flex: 1; min-height: 0; border: 0; background: #fff; displ
 }
 /* fingers don't hover: undo what would get stuck after a tap */
 @media (hover: none) {
-  .sp-list button:hover { background: none }
-  .sp-list button:hover .num { font-size: 15px }
-  .sp-list button:hover .num .eq { display: flex }
-  .sp-list button:hover .num::before { display: none }
-  .mbtn.big:hover, .mbtn.main:hover, .apps button:hover .icon { transform: none }
+  .apps button:hover .icon { transform: none }
 }
 @media (max-height: 500px) {
   .window { inset: 0; border: 0; border-radius: 0 }
   .taskbar { display: none }
-  .sp-main { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start }
-  .sp-head { display: block; padding: 14px 16px 0; background: none }
-  .sp-head h2, .sp-head small, .sp-cols { display: none }
-  .sp-info { max-width: 130px; margin-top: 8px; font-size: 12px }
-  .sp-actions { grid-row: 2; padding: 8px 12px; background: none }
-  .sp-list { grid-area: 1 / 2 / 3 / 3; padding: 8px }
 }
 
 /* loading: only `transform` moves, so it keeps spinning while the room is being built */
@@ -357,3 +248,17 @@ body:not(.ready) #hunt { visibility: hidden }
   .cv article { font-size: 16px }
 }
 @media (max-height: 500px) { .cv { height: calc(100dvh - 24px - var(--st) - var(--sb)) } }
+
+/* the player on the laptop */
+.player { container-type: size; height: 100%; display: grid; place-content: center; justify-items: center; gap: clamp(8px, 4cqh, 26px); padding: 12px 20px; border-radius: 8px; background: linear-gradient(#1d5a5c, #0b2529); color: #fff; text-align: center }
+.player-button { position: relative; display: grid; place-items: center; width: min(46cqh, 62cqw); aspect-ratio: 1; border-radius: 50% }
+.player-button::before { content: ''; position: absolute; inset: 9%; border-radius: 50%; background: #ffc45e; transition: background .15s }
+.player-button:active::before { background: #ffd68c }
+@media (hover: hover) { .player-button:hover::before { background: #ffd68c } }
+.player-button .sign { position: relative; width: 42%; fill: var(--ink) }
+.player-button .ring { position: absolute; inset: 0; rotate: -90deg; fill: none; stroke: #ffffff2b; stroke-width: 3.5; stroke-linecap: round }
+.player-button .ring circle + circle { stroke: var(--paper); stroke-dasharray: var(--done, 0) 2; transition: stroke-dasharray 1s linear }
+.player h2 { font-size: clamp(26px, 11cqh, 58px); letter-spacing: -.03em }
+#panel .player p { color: #c6dcd9; font-size: clamp(14px, 4cqh, 20px) }
+#panel .player .player-time { min-height: 1.5em; font-variant-numeric: tabular-nums; font-size: clamp(14px, 3.4cqh, 17px) }
+@media (max-height: 500px) { .player { grid-template-columns: auto auto; align-items: center; column-gap: 32px } .player-button { width: min(74cqh, 40cqw); grid-row: 1 / 3 } .player-song { align-self: end; text-align: left } .player-time { justify-self: start; align-self: start } }

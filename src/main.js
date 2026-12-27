@@ -4,10 +4,10 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { site, posters } from './config.js'
 import { openPanel, closePanel } from './ui.js'
-import { listen } from './music.js'
+import { listen, startMusic } from './music.js'
 import { lens, bounceLight } from './render.js'
 import { small } from './device.js'
-import { play, hush, muted, setMuted } from './sound.js'
+import { play, hush, muted, setMuted, followSound } from './sound.js'
 import { loadNotes, followNotes } from './guestbook.js'
 
 document.title = site.title
@@ -219,7 +219,8 @@ addEventListener('keydown', e => e.key === 'Escape' && leave())
 
 const sound = document.querySelector('#sound')
 const soundLabel = () => { sound.textContent = muted() ? 'Sound off' : 'Sound on'; sound.ariaPressed = String(!muted()) }
-sound.onclick = () => { setMuted(!muted()); if (muted()) kitty.pet(false); soundLabel(); play('tap') }
+followSound(soundLabel)
+sound.onclick = () => { setMuted(!muted()); if (muted()) kitty.pet(false); play('tap') }
 soundLabel()
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2()
@@ -323,5 +324,6 @@ renderer.setAnimationLoop(frame)
 const start = things[location.hash.slice(1)]
 if (start) activate(start)
 document.body.classList.add('ready')
+startMusic()
 loadNotes()
 if (import.meta.env.DEV) window.room = { THREE, camera, controls, things, setMood, activate, water, renderer } // for close-ups while developing

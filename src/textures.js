@@ -312,52 +312,22 @@ export const cvPage = () => canvasTex(1024, 1510, (g, W, H) => {
   }
 })
 
-// the laptop in the room while a song plays: cover, title, artist and how far along it is
+// the laptop in the room: the same big play button, title and progress as its window
 export function nowPlayingScreen() {
-  const W = 1024, H = 640
-  const texture = canvasTex(W, H, () => {})
-  const g = texture.image.getContext('2d')
-  const covers = new Map()
-  let last = null, key = ''
-  const time = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
-  function cover(url) {
-    if (!url) return null
-    if (!covers.has(url)) { const img = new Image(); img.onload = () => { key = ''; draw(last) }; img.src = url; covers.set(url, img) }
-    const img = covers.get(url)
-    return img.complete && img.naturalWidth ? img : null
-  }
+  const W = 1024, H = 640, texture = canvasTex(W, H, () => {}), g = texture.image.getContext('2d')
   function draw(s) {
-    last = s
     if (!s) return
-    const k = [s.track.title, s.playing, Math.floor(s.time), Math.floor(s.duration), s.tint].join('|')
-    if (k === key) return
-    key = k
-    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, s.tint); bg.addColorStop(.85, '#121212'); g.fillStyle = bg; g.fillRect(0, 0, W, H)
-    // cover
-    const img = cover(s.track.cover), cs = 380, cx = 64, cy = (H - cs) / 2 - 10
-    g.save(); g.shadowColor = '#000a'; g.shadowBlur = 40; g.shadowOffsetY = 12
-    rr(g, cx, cy, cs, cs, 14, '#333'); g.restore()
-    if (img) { g.save(); g.beginPath(); g.roundRect(cx, cy, cs, cs, 14); g.clip(); g.drawImage(img, cx, cy, cs, cs); g.restore() }
-    // words
-    const x = cx + cs + 52, w = W - x - 56
-    g.textAlign = 'left'; g.textBaseline = 'alphabetic'
-    g.fillStyle = '#1ed760'; g.font = `800 26px ${FONT}`; g.fillText(s.playing ? 'NOW PLAYING' : 'PAUSED', x, cy + 40)
-    g.fillStyle = '#fff'; g.font = `800 72px ${FONT}`; g.fillText(s.track.title, x, cy + 122, w)
-    g.fillStyle = '#c8c8c8'; g.font = `500 34px ${FONT}`; g.fillText(s.track.artist || '', x, cy + 172, w)
-    // progress
-    const py = cy + 250, f = s.duration ? Math.min(s.time / s.duration, 1) : 0
-    rr(g, x, py, w, 10, 5, '#ffffff40'); if (f) rr(g, x, py, Math.max(10, w * f), 10, 5, '#fff')
-    g.fillStyle = '#c8c8c8'; g.font = `500 24px ${FONT}`
-    g.fillText(time(s.time), x, py + 44); g.textAlign = 'right'; g.fillText(s.duration ? time(s.duration) : '', x + w, py + 44)
-    // buttons: previous, play or pause, next
-    const by = cy + cs - 34, mid = x + w / 2
-    g.fillStyle = '#fff'; g.beginPath(); g.arc(mid, by, 38, 0, 7); g.fill()
-    g.fillStyle = '#000'
-    if (s.playing) { g.fillRect(mid - 13, by - 15, 9, 30); g.fillRect(mid + 4, by - 15, 9, 30) }
-    else { g.beginPath(); g.moveTo(mid - 10, by - 17); g.lineTo(mid + 17, by); g.lineTo(mid - 10, by + 17); g.fill() }
-    g.fillStyle = '#c8c8c8'
-    const skip = (cx, dir) => { g.beginPath(); g.moveTo(cx - 14 * dir, by - 16); g.lineTo(cx + 10 * dir, by); g.lineTo(cx - 14 * dir, by + 16); g.fill(); g.fillRect(dir > 0 ? cx + 10 : cx - 15, by - 16, 5, 32) }
-    skip(mid - 110, -1); skip(mid + 110, 1)
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1d5a5c'); bg.addColorStop(1, '#0b2529'); g.fillStyle = bg; g.fillRect(0, 0, W, H)
+    const x = W / 2, y = 236, r = 138
+    g.lineWidth = 15; g.lineCap = 'round'; g.strokeStyle = '#ffffff2b'; g.beginPath(); g.arc(x, y, r + 26, 0, 7); g.stroke()
+    if (s.duration) { g.strokeStyle = '#f7ecd8'; g.beginPath(); g.arc(x, y, r + 26, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * s.time / s.duration); g.stroke() }
+    g.fillStyle = '#ffc45e'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill()
+    g.fillStyle = '#2b161c'
+    if (s.playing) { rr(g, x - 52, y - 62, 36, 124, 7, '#2b161c'); rr(g, x + 16, y - 62, 36, 124, 7, '#2b161c') }
+    else { g.beginPath(); g.moveTo(x - 40, y - 66); g.lineTo(x + 70, y); g.lineTo(x - 40, y + 66); g.fill() }
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic'
+    g.fillStyle = '#fff'; g.font = `800 78px ${FONT}`; g.fillText(s.title, x, 520, W - 100)
+    g.fillStyle = '#c6dcd9'; g.font = `500 38px ${FONT}`; g.fillText(s.artist, x, 576, W - 100)
     texture.needsUpdate = true
   }
   return { texture, draw }

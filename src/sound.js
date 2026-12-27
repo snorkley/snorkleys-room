@@ -4,7 +4,9 @@
 import purrUrl from './assets/purr.mp3'
 let ctx, off = localStorage.getItem('sound') === 'off'
 export const muted = () => off
-export function setMuted(v) { off = v; localStorage.setItem('sound', v ? 'off' : 'on'); if (v) hush() }
+const followers = new Set()
+export const followSound = fn => followers.add(fn)
+export function setMuted(v) { off = v; localStorage.setItem('sound', v ? 'off' : 'on'); if (v) hush(); followers.forEach(fn => fn()) }
 
 function start() {
   if (off) return null

@@ -11,3 +11,5 @@ music
 
 .vercel
 .env*
+# loose copies of the song (the one in free-music is used)
+/*.mp3
